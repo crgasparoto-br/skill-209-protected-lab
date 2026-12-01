@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "tooling_repository": "crgasparoto-br/skill",
+  "tooling_sha": "a06f1a4cb391796c5d985955a2d76fd3fe9c35f0",
+  "caller_path": ".github/workflows/handoff-evidence.yml",
+  "caller_sha256": "d3d9c9eebbbe76fba4d9e4107fe1b1a796c308625a479c7c2a70d82e7162955e",
+  "collector_contract": "isolated-native-runner-v1",
+  "shards": {
+    "node": {
+      "runner": "node:test",
+      "version": "22.14.0",
+      "workspace": "/work/repo"
+    },
+    "vitest": {
+      "runner": "vitest",
+      "version": "2.1.9",
+      "workspace": "/work/repo"
+    }
+  },
+  "runtime": {
+    "node_image": "node@sha256:e5ddf893cc6aeab0e5126e4edae35aa43893e2836d1d246140167ccc2616f5d7",
+    "package_manager": "npm",
+    "package_manager_version": "10.9.2",
+    "environment": {},
+    "pytest_selectors": [
+      "tests/test_lab.py"
+    ],
+    "invocations": {
+      "node": {
+        "selectors": [
+          "tests/lab.node.test.mjs"
+        ],
+        "partition": null
+      },
+      "vitest": {
+        "selectors": [
+          "tests/lab.vitest.test.ts"
+        ],
+        "partition": null
+      }
+    }
+  }
+}

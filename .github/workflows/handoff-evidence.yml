@@ -1,0 +1,17 @@
+name: Lab exact-SHA mixed evidence
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+jobs:
+  handoff:
+    uses: crgasparoto-br/skill/.github/workflows/reusable-handoff.yml@a06f1a4cb391796c5d985955a2d76fd3fe9c35f0
+    with:
+      base-ref: develop
+      tooling-repository: crgasparoto-br/skill
+      test-command: 'python "$HANDOFF_TOOLING/entregar-issue/scripts/collect_runner_grounding_execution.py" --root . --out "$EVIDENCE_DIR" --event "$GITHUB_EVENT_PATH"'
+      evidence-command: 'python "$HANDOFF_TOOLING/entregar-issue/scripts/produce_actions_handoff_evidence.py" --root . --out "$EVIDENCE_DIR" --event "$GITHUB_EVENT_PATH" --base-ref "$BASE_REF"'
