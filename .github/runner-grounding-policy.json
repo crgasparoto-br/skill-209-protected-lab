@@ -8,7 +8,7 @@
   "shards": {
     "node": {
       "runner": "node:test",
-      "version": "24.12.0",
+      "version": "24.22.1",
       "workspace": "/work/repo"
     },
     "vitest": {
@@ -18,9 +18,9 @@
     }
   },
   "runtime": {
-    "node_image": "node@sha256:929c026d5a4e4a59685b3c1dbc1a8c3eb090aa95373d3a4fd668daa2493c8331",
+    "node_image": "node@sha256:d862bb5d082c5ae0210ac07e8c0344cb8cf7bef6d78e9b8c50c179da923108ea",
     "package_manager": "npm",
-    "package_manager_version": "11.6.2",
+    "package_manager_version": "11.19.1",
     "environment": {},
     "pytest_selectors": [
       "tests/test_lab.py"
