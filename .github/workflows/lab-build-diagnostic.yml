@@ -1,0 +1,32 @@
+name: Lab collector build diagnostic
+on:
+  push:
+    branches: [lab-build-diagnostic]
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 479c8685019a832d81139c0d0030c7ebac62dfe7
+          persist-credentials: false
+      - name: Reproduce the pinned collector image build
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/context/source"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/context/source"
+          cat > "$RUNNER_TEMP/Dockerfile" <<'EOF'
+          FROM node@sha256:e5ddf893cc6aeab0e5126e4edae35aa43893e2836d1d246140167ccc2616f5d7
+          USER 0
+          WORKDIR /source
+          COPY --chown=65534:65534 source /source/
+          USER 65534:65534
+          ENV HOME=/tmp
+          RUN stat -c '%u:%g %a %n' /source /source/package-lock.json
+          RUN test "$(npm --version)" = "10.9.2" && npm ci --ignore-scripts --no-audit --no-fund
+          EOF
+          docker build --platform linux/amd64 --pull --no-cache --progress plain --iidfile "$RUNNER_TEMP/native.iid" --file "$RUNNER_TEMP/Dockerfile" "$RUNNER_TEMP/context"
