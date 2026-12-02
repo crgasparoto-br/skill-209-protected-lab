@@ -9,7 +9,7 @@ permissions:
   issues: read
 jobs:
   handoff:
-    uses: crgasparoto-br/skill/.github/workflows/reusable-handoff.yml@a06f1a4cb391796c5d985955a2d76fd3fe9c35f0
+    uses: crgasparoto-br/skill/.github/workflows/reusable-handoff.yml@340c495c9c5837d1572ed9404d344ce1f8ba675a
     with:
       base-ref: develop
       tooling-repository: crgasparoto-br/skill

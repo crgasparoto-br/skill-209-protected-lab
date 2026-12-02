@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "tooling_repository": "crgasparoto-br/skill",
-  "tooling_sha": "a06f1a4cb391796c5d985955a2d76fd3fe9c35f0",
+  "tooling_sha": "340c495c9c5837d1572ed9404d344ce1f8ba675a",
   "caller_path": ".github/workflows/handoff-evidence.yml",
-  "caller_sha256": "d3d9c9eebbbe76fba4d9e4107fe1b1a796c308625a479c7c2a70d82e7162955e",
+  "caller_sha256": "0cbe258f3a41299da3a9daa36dc6e1074b38613c41316e8b3e86c67bfc7ee3a5",
   "collector_contract": "isolated-native-runner-v1",
   "shards": {
     "node": {
