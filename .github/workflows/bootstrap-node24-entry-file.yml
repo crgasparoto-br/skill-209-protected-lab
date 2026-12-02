@@ -1,0 +1,45 @@
+name: Verify immutable Node entry-file runtime
+on:
+  push:
+    branches: [lab-node24-entryfile]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: crgasparoto-br/skill
+          ref: 340c495c9c5837d1572ed9404d344ce1f8ba675a
+          path: trusted-skill
+          persist-credentials: false
+      - name: Validate the official reporter on the exact OCI image, offline
+        shell: bash
+        run: |
+          set -eu
+          mkdir lab-inputs
+          docker pull --platform linux/amd64 node:24.22.1-bookworm
+          spec=$(docker image inspect --format '{{index .RepoDigests 0}}' node:24.22.1-bookworm)
+          printf '%s\n' "$spec" | tee lab-inputs/oci-image.txt
+          docker run --rm --network none "$spec" node --version | tee lab-inputs/node-version.txt
+          docker run --rm --network none "$spec" npm --version | tee lab-inputs/npm-version.txt
+          mkdir "$RUNNER_TEMP/fixture"
+          cp tests/lab.node.test.mjs "$RUNNER_TEMP/fixture/example.mjs"
+          mkdir "$RUNNER_TEMP/fixture/tests" "$RUNNER_TEMP/fixture/src"
+          mv "$RUNNER_TEMP/fixture/example.mjs" "$RUNNER_TEMP/fixture/tests/lab.node.test.mjs"
+          cp src/fixture.mjs "$RUNNER_TEMP/fixture/src/"
+          cp trusted-skill/entregar-issue/scripts/node_test_execution_reporter.mjs "$RUNNER_TEMP/fixture/reporter.mjs"
+          docker run --rm --network none --read-only --user 65534:65534 --cap-drop ALL -v "$RUNNER_TEMP/fixture:/work:ro" -w /work "$spec" node --test --test-reporter=file:///work/reporter.mjs tests/lab.node.test.mjs > lab-inputs/node-companion.jsonl
+          python -c 'import json; a=json.loads(open("lab-inputs/node-companion.jsonl").read()); assert a["entry_file"]==a["file"]=="/work/tests/lab.node.test.mjs" and a["status"]=="passed"'
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > lab-inputs/identity.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: immutable-node24-entry-file
+          path: lab-inputs/
+          if-no-files-found: error
+          retention-days: 7
