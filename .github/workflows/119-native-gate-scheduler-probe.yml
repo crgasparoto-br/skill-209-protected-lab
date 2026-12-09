@@ -1,0 +1,128 @@
+name: Lab 119 native gate scheduling probe
+on:
+  pull_request:
+    branches: [test/119-gate-lab-base]
+    types: [opened, synchronize, reopened]
+permissions: {}
+jobs:
+  collect_positive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      transport: ${{ steps.synthetic.outputs.mode }}
+    steps:
+      - id: synthetic
+        shell: bash
+        run: echo 'mode=native-github-audit' >> "$GITHUB_OUTPUT"
+  collect_negative:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      transport: ${{ steps.synthetic.outputs.mode }}
+    steps:
+      - id: synthetic
+        shell: bash
+        run: |
+          echo "Expected synthetic collector failure; no artifact is produced."
+          exit 1
+  baseline_implicit_success:
+    needs: collect_negative
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: echo 'Unexpected execution after the failed collector.'
+  main_positive:
+    needs: collect_positive
+    if: >-
+      ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'test/119-gate-lab-base' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Fail closed before artifact handling
+        shell: bash
+        env:
+          COLLECT_RESULT: ${{ needs.collect_positive.result }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" || "$COLLECT_RESULT" != "success" ]]; then
+            echo "::error::Native main evidence unavailable: a successful same-repository collector is required."
+            exit 1
+          fi
+      - name: Mark synthetic artifact handling reached
+        run: echo 'Synthetic sentinel only; no checkout, artifact, token, or repository write.'
+  main_negative:
+    needs: collect_negative
+    if: >-
+      ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'test/119-gate-lab-base' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Fail closed before artifact handling
+        shell: bash
+        env:
+          COLLECT_RESULT: ${{ needs.collect_negative.result }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" || "$COLLECT_RESULT" != "success" ]]; then
+            echo "::error::Native main evidence unavailable: a successful same-repository collector is required."
+            exit 1
+          fi
+      - name: Mark synthetic artifact handling reached
+        run: echo 'Synthetic sentinel only; no checkout, artifact, token, or repository write.'
+  develop_positive:
+    needs: collect_positive
+    if: >-
+      ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'test/119-gate-lab-base' && ((github.repository == 'crgasparoto-br/skill-209-protected-lab') || (needs.collect_positive.result == 'success' && needs.collect_positive.outputs.transport == 'native-github-audit')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Fail closed before artifact handling
+        shell: bash
+        env:
+          COLLECT_RESULT: ${{ needs.collect_positive.result }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          AUDIT_TRANSPORT: ${{ needs.collect_positive.outputs.transport }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REPOSITORY" == "crgasparoto-br/skill-209-protected-lab" && "$BASE_REF" == "test/119-gate-lab-base" &&
+                "$HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" ]]; then
+            echo "::error::Official develop requires a same-repository source."
+            exit 1
+          fi
+          if [[ "$COLLECT_RESULT" != "success" || "$AUDIT_TRANSPORT" != "native-github-audit" ]]; then
+            echo "::error::Native evidence unavailable: successful collection and explicit native transport are required."
+            exit 1
+          fi
+      - name: Mark synthetic artifact handling reached
+        run: echo 'Synthetic sentinel only; no checkout, artifact, token, or repository write.'
+  develop_negative:
+    needs: collect_negative
+    if: >-
+      ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'test/119-gate-lab-base' && ((github.repository == 'crgasparoto-br/skill-209-protected-lab') || (needs.collect_negative.result == 'success' && needs.collect_negative.outputs.transport == 'native-github-audit')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Fail closed before artifact handling
+        shell: bash
+        env:
+          COLLECT_RESULT: ${{ needs.collect_negative.result }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          AUDIT_TRANSPORT: ${{ needs.collect_negative.outputs.transport }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REPOSITORY" == "crgasparoto-br/skill-209-protected-lab" && "$BASE_REF" == "test/119-gate-lab-base" &&
+                "$HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" ]]; then
+            echo "::error::Official develop requires a same-repository source."
+            exit 1
+          fi
+          if [[ "$COLLECT_RESULT" != "success" || "$AUDIT_TRANSPORT" != "native-github-audit" ]]; then
+            echo "::error::Native evidence unavailable: successful collection and explicit native transport are required."
+            exit 1
+          fi
+      - name: Mark synthetic artifact handling reached
+        run: echo 'Synthetic sentinel only; no checkout, artifact, token, or repository write.'
